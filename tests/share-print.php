@@ -41,7 +41,7 @@ check( FBLC_Share_Print::settings()['networks'] === array( 'email' ), 'Respect s
 $state['options'] = array();
 $body = '<p>Article body.</p>';
 $html = FBLC_Share_Print::content( $body );
-check( substr_count( $html, 'data-fblc-tools ' ) === 2, 'Posts must get two toolbars.' );
+check( substr_count( $html, 'data-fblc-tools>' ) === 2, 'Posts must get two toolbars.' );
 check( substr_count( $html, 'class="fblc-button fblc-print"' ) === 1, 'Only top placement prints.' );
 check( strpos( $html, 'Know someone who may benefit from this article?' ) !== false, 'Expected exact prompt.' );
 foreach ( array( 'wa.me/?text=', 'reddit.com/submit?', 'bsky.app/intent/compose?', 'threads.com/intent/post?', 'pinterest.com/pin/create/button/' ) as $endpoint ) {
@@ -76,7 +76,7 @@ $state['type'] = 'page';
 check( FBLC_Share_Print::content( $body ) === $body, 'Pages excluded by default.' );
 $state['raw'] = '[fblc_share_print placement="bottom"]';
 $manual = FBLC_Share_Print::content( $body . FBLC_Share_Print::shortcode( array( 'placement' => 'bottom' ) ) );
-check( substr_count( $manual, 'data-fblc-tools ' ) === 1 && strpos( $manual, 'data-fblc-article' ) !== false, 'Manual page placement must wrap without duplicate controls.' );
+check( substr_count( $manual, 'data-fblc-tools>' ) === 1 && strpos( $manual, 'data-fblc-article' ) !== false, 'Manual page placement must wrap without duplicate controls.' );
 $clean = FBLC_Share_Print::sanitize( array( 'post_types' => array( 'post', 'unknown' ), 'networks' => array( 'facebook', 'google' ), 'prompt' => '<script>bad</script>Hi' ) );
 check( $clean['post_types'] === array( 'post' ) && $clean['networks'] === array( 'facebook' ), 'Settings must allowlist types and networks.' );
 check( $clean['top'] === 0 && strpos( $clean['prompt'], '<' ) === false, 'Settings must handle unchecked inputs and strip markup.' );
@@ -86,6 +86,6 @@ check( FBLC_Share_Print::content( $body ) === $body, 'Both placements disabled m
 $state['options'] = array();
 if ( in_array( '--fixture', $argv, true ) ) {
     echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FBLC plugin preview</title><link rel="stylesheet" href="/themes/tower/css/font-awesome.css"><link rel="stylesheet" href="/plugins/fblc-share-print/assets/share-print.css"><style>body{margin:0;color:#34434b;font:17px/1.7 Georgia,serif}body>header{background:#263e4f;color:white;padding:28px 8%;font:20px Arial}main{max-width:1060px;margin:55px auto;display:flex;gap:50px;padding:0 24px}article{flex:1;min-width:0}aside{width:210px}h1{font-size:32px;line-height:1.3}footer{padding:30px;background:#eee} @media(max-width:700px){aside{display:none}main{margin:25px auto}}</style></head><body><header>FERENCZY BENEFITS LAW CENTER</header><main><article><h1>FLASHPOINT: IRS guidance<br>and the insurance industry</h1>';
-    echo FBLC_Share_Print::content( '<p>This is a layout preview of the new sharing and printing plugin, using illustrative article text.</p><h2>What this means for plan sponsors</h2><p>Readers can share the article with a colleague, copy a direct link, or print a clean version for later reference. The controls remain separate from the article itself.</p><p>The bottom prompt offers another opportunity to share after finishing the article.</p><div class="printfriendly">Old PrintFriendly control</div>' );
-    echo '<div class="shares_container">Old Tower sharing</div></article><aside>ARTICLE ARCHIVE<hr>Recent insights<br>Firm news<br>Resources</aside></main><footer>Site footer</footer><script src="/plugins/fblc-share-print/assets/share-print.js"></script></body></html>';
+    echo FBLC_Share_Print::content( '<p>This is a layout preview of the new sharing and printing plugin, using illustrative article text.</p><h2>What this means for plan sponsors</h2><p>Readers can share the article with a colleague, copy a direct link, or print a clean version for later reference. The controls remain separate from the article itself.</p><p>The bottom prompt offers another opportunity to share after finishing the article.</p>' );
+    echo '</article><aside>ARTICLE ARCHIVE<hr>Recent insights<br>Firm news<br>Resources</aside></main><footer>Site footer</footer><script src="/plugins/fblc-share-print/assets/share-print.js"></script></body></html>';
 } else { echo "Share/print behavioral checks passed.\n"; }

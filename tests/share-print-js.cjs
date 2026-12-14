@@ -26,7 +26,7 @@ copy.closest = (selector) => selector === '.fblc-copy' ? copy : selector === '.f
 let focused = false;
 const summary = { focus: () => { focused = true; } };
 const details = { open: true, contains: (node) => node === copy, querySelector: () => summary };
-const tool = { dataset: { hideLegacy: '1' }, querySelectorAll: () => [print, copy], closest: () => article };
+const tool = { querySelectorAll: () => [print, copy], closest: () => article };
 const windowEvents = {};
 const documentEvents = {};
 let printCalls = 0;
@@ -54,7 +54,6 @@ vm.runInNewContext(fs.readFileSync('plugins/fblc-share-print/assets/share-print.
 (async () => {
     assert.equal(print.hidden, false);
     assert.equal(copy.hidden, false);
-    assert.equal(article.classList.contains('fblc-replace-legacy'), true);
     await documentEvents.click({ target: print });
     assert.equal(printCalls, 1, 'Print must invoke native window.print');
     assert.equal(wrapper.classList.contains('fblc-print-target'), true);

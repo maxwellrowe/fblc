@@ -2,7 +2,7 @@
 /**
  * Plugin Name: FBLC Share & Print
  * Description: Article sharing and native browser printing for FBLC.
- * Version: 1.1.0
+ * Version: 1.1.1
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Text Domain: fblc-share-print
@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class FBLC_Share_Print {
     const OPTION = 'fblc_share_print';
-    const VERSION = '1.1.0';
+    const VERSION = '1.1.1';
 
     public static function init() {
         add_action( 'wp_enqueue_scripts', array( __CLASS__, 'assets' ) );
@@ -25,7 +25,7 @@ final class FBLC_Share_Print {
     public static function defaults() {
         return array(
             'post_types' => array( 'post' ), 'top' => 1, 'bottom' => 1,
-            'print' => 1, 'hide_legacy' => 1,
+            'print' => 1,
             'prompt' => 'Know someone who may benefit from this article?',
             'network_schema' => 2,
             'networks' => array_keys( self::networks() ),
@@ -128,7 +128,7 @@ final class FBLC_Share_Print {
         }
         ob_start();
         ?>
-        <div class="fblc-tools fblc-tools--<?php echo esc_attr( $placement ); ?>" data-fblc-tools data-hide-legacy="<?php echo esc_attr( $settings['hide_legacy'] ? '1' : '0' ); ?>">
+        <div class="fblc-tools fblc-tools--<?php echo esc_attr( $placement ); ?>" data-fblc-tools>
             <?php if ( 'bottom' === $placement && $has_share ) : ?>
                 <p class="fblc-prompt"><?php echo esc_html( $settings['prompt'] ); ?></p>
             <?php endif; ?>
@@ -169,7 +169,7 @@ final class FBLC_Share_Print {
     public static function sanitize( $input ) {
         $input = is_array( $input ) ? $input : array();
         $result = self::defaults();
-        foreach ( array( 'top', 'bottom', 'print', 'hide_legacy' ) as $key ) {
+        foreach ( array( 'top', 'bottom', 'print' ) as $key ) {
             $result[ $key ] = empty( $input[ $key ] ) ? 0 : 1;
         }
         $result['post_types'] = array_values( array_intersect( (array) ( $input['post_types'] ?? array() ), array_keys( get_post_types( array( 'public' => true ) ) ) ) );
@@ -194,7 +194,7 @@ final class FBLC_Share_Print {
                             <label><input type="checkbox" name="fblc_share_print[post_types][]" value="<?php echo esc_attr( $type->name ); ?>" <?php checked( in_array( $type->name, $settings['post_types'], true ) ); ?>> <?php echo esc_html( $type->labels->name ); ?></label><br>
                         <?php endforeach; ?>
                     </td></tr>
-                    <?php foreach ( array( 'top' => 'Show controls at the top right of the article', 'bottom' => 'Show sharing prompt at the bottom', 'print' => 'Enable Print button', 'hide_legacy' => 'Hide Tower sharing and PrintFriendly buttons where these controls appear' ) as $key => $label ) : ?>
+                    <?php foreach ( array( 'top' => 'Show controls at the top right of the article', 'bottom' => 'Show sharing prompt at the bottom', 'print' => 'Enable Print button' ) as $key => $label ) : ?>
                         <tr><th scope="row"><?php echo esc_html( $label ); ?></th><td><label><input type="checkbox" name="fblc_share_print[<?php echo esc_attr( $key ); ?>]" value="1" <?php checked( $settings[ $key ], 1 ); ?>> Enabled</label></td></tr>
                     <?php endforeach; ?>
                     <tr><th scope="row"><label for="fblc-prompt">Bottom prompt</label></th><td><input class="large-text" id="fblc-prompt" name="fblc_share_print[prompt]" value="<?php echo esc_attr( $settings['prompt'] ); ?>"></td></tr>
@@ -208,7 +208,6 @@ final class FBLC_Share_Print {
             </form>
             <h2>Manual placement</h2>
             <p>Use <code>[fblc_share_print]</code>, <code>[fblc_share_print placement="top"]</code>, or <code>[fblc_share_print placement="bottom"]</code> in page or post content. A shortcode in the content replaces automatic placements for that article.</p>
-            <p>When replacing PrintFriendly entirely, deactivate it separately to stop its scripts loading. This plugin only hides its existing buttons.</p>
         </div>
         <?php
     }

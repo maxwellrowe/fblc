@@ -5,7 +5,7 @@ to individual posts, with Print and Share at the top right of the article body
 (below the theme's title), and the requested sharing prompt at the bottom.
 
 **Settings → FBLC Share & Print** controls automatic post types, top/bottom
-placements, printing, sharing destinations, the prompt, and hiding legacy controls.
+placements, printing, sharing destinations, and the prompt.
 Facebook, LinkedIn, X (Twitter), WhatsApp, Reddit, Bluesky, Threads, Pinterest,
 Email, and Copy Link are included in that order. Existing 1.0 settings adopt this
 list automatically while retaining other preferences. Later sharing selections
@@ -38,11 +38,8 @@ print window is used. Print styles include the title, date, site name, URL, and
 current article body, excluding site chrome. Paginated posts print the currently
 displayed page. Ctrl/Cmd+P uses the same article print styles when available.
 
-Tower `.shares_container` and PrintFriendly `.printfriendly` /
-`.printfriendly-button` controls are hidden inside the relevant article after
-JavaScript initializes, unless disabled in settings. The plugin does not
-deactivate PrintFriendly or prevent its scripts loading; deactivate it separately
-when ready to replace it. Deactivating this plugin restores existing controls.
+Tower sharing and PrintFriendly are managed separately and are already disabled
+on this site. This plugin does not hide or modify their controls.
 
 Uses Tower's existing `icon-*` Font Awesome classes with visible text labels;
 no font package, social SDK, cookies, or third-party script is loaded. Labels
@@ -53,7 +50,7 @@ require JavaScript. Menus support keyboard navigation, Escape, and outside click
 ## Staging acceptance checks
 
 - Activate the plugin and view a normal post on desktop and mobile.
-- Confirm only one top toolbar and one bottom prompt appear, with old controls hidden.
+- Confirm only one top toolbar and one bottom prompt appear.
 - Check each share destination and the encoded title (including titles with `<br>`).
 - Open/close both menus by keyboard; test copy success and denied clipboard access.
 - Print and cancel; confirm title/body appear, header/sidebar/footer do not, and the

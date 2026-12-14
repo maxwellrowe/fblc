@@ -4,10 +4,6 @@
     const tools = document.querySelectorAll('[data-fblc-tools]');
     tools.forEach((tool) => {
         tool.querySelectorAll('.fblc-print, .fblc-copy').forEach((button) => { button.hidden = false; });
-        if (tool.dataset.hideLegacy === '1') {
-            const article = tool.closest('article') || tool.closest('[data-fblc-article]');
-            if (article) article.classList.add('fblc-replace-legacy');
-        }
     });
 
     const clearPrint = () => {
