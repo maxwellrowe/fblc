@@ -2,7 +2,7 @@
 /**
  * Plugin Name: FBLC Share & Print
  * Description: Article sharing and native browser printing for FBLC.
- * Version: 1.1.1
+ * Version: 1.1.2
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Text Domain: fblc-share-print
@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class FBLC_Share_Print {
     const OPTION = 'fblc_share_print';
-    const VERSION = '1.1.1';
+    const VERSION = '1.1.2';
 
     public static function init() {
         add_action( 'wp_enqueue_scripts', array( __CLASS__, 'assets' ) );
@@ -138,7 +138,7 @@ final class FBLC_Share_Print {
                 <?php endif; ?>
                 <?php if ( $has_share ) : ?>
                     <details class="fblc-share">
-                        <summary class="fblc-button"><i class="icon-share-alt" aria-hidden="true"></i> Share <span class="fblc-chevron" aria-hidden="true">⌄</span></summary>
+                        <summary class="fblc-button"><i class="icon-share-alt" aria-hidden="true"></i> Share <svg class="fblc-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
                         <div class="fblc-share-panel" role="group" aria-label="Share this article">
                             <?php foreach ( self::networks() as $network => $label ) : ?>
                                 <?php if ( ! in_array( $network, $settings['networks'], true ) ) { continue; } ?>
@@ -194,7 +194,7 @@ final class FBLC_Share_Print {
                             <label><input type="checkbox" name="fblc_share_print[post_types][]" value="<?php echo esc_attr( $type->name ); ?>" <?php checked( in_array( $type->name, $settings['post_types'], true ) ); ?>> <?php echo esc_html( $type->labels->name ); ?></label><br>
                         <?php endforeach; ?>
                     </td></tr>
-                    <?php foreach ( array( 'top' => 'Show controls at the top right of the article', 'bottom' => 'Show sharing prompt at the bottom', 'print' => 'Enable Print button' ) as $key => $label ) : ?>
+                    <?php foreach ( array( 'top' => 'Show centered controls at the top of the article', 'bottom' => 'Show sharing prompt at the bottom', 'print' => 'Enable Print button' ) as $key => $label ) : ?>
                         <tr><th scope="row"><?php echo esc_html( $label ); ?></th><td><label><input type="checkbox" name="fblc_share_print[<?php echo esc_attr( $key ); ?>]" value="1" <?php checked( $settings[ $key ], 1 ); ?>> Enabled</label></td></tr>
                     <?php endforeach; ?>
                     <tr><th scope="row"><label for="fblc-prompt">Bottom prompt</label></th><td><input class="large-text" id="fblc-prompt" name="fblc_share_print[prompt]" value="<?php echo esc_attr( $settings['prompt'] ); ?>"></td></tr>

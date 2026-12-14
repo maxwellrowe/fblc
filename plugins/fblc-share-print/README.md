@@ -1,7 +1,7 @@
 # FBLC Share & Print
 
 Activate **FBLC Share & Print** in WordPress → Plugins. Defaults apply immediately
-to individual posts, with Print and Share at the top right of the article body
+to individual posts, with Print and Share centered at the top of the article body
 (below the theme's title), and the requested sharing prompt at the bottom.
 
 **Settings → FBLC Share & Print** controls automatic post types, top/bottom
