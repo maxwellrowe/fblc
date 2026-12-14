@@ -6,8 +6,13 @@ to individual posts, with Print and Share at the top right of the article body
 
 **Settings → FBLC Share & Print** controls automatic post types, top/bottom
 placements, printing, sharing destinations, the prompt, and hiding legacy controls.
-Facebook, X/Twitter, Tumblr, LinkedIn, email, and copy link are included. Google+
-is omitted because the service was discontinued. Links use the current site's
+Facebook, LinkedIn, X (Twitter), WhatsApp, Reddit, Bluesky, Threads, Pinterest,
+Email, and Copy Link are included in that order. Existing 1.0 settings adopt this
+list automatically while retaining other preferences. Later sharing selections
+saved in 1.1 are respected. Pinterest includes the featured image when available;
+without one, image selection depends on Pinterest finding images on the page.
+Bluesky and Threads use generic cloud/@ icons because Tower’s bundled Font Awesome
+predates their brand icons. Links use the current site's
 permalink, so staging shares point to staging.
 
 ## Shortcodes

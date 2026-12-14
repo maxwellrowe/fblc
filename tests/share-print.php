@@ -22,6 +22,7 @@ function get_the_title( ...$args ) { return 'FLASHPOINT: IRS guidance <BR> &amp;
 function wp_strip_all_tags( $text ) { return strip_tags( $text ); }
 function get_permalink( ...$args ) { return 'https://example.com/article/?a=1&b=two'; }
 function get_bloginfo( ...$args ) { return 'Ferenczy Benefits Law Center'; }
+function get_the_post_thumbnail_url( ...$args ) { global $state; return $state['image'] ?? false; }
 function get_the_date() { return 'December 14, 2026'; }
 function esc_html( $text ) { return htmlspecialchars( $text, ENT_QUOTES, 'UTF-8' ); }
 function esc_attr( $text ) { return esc_html( $text ); }
@@ -31,11 +32,25 @@ function sanitize_text_field( $text ) { return trim( strip_tags( $text ) ); }
 function get_post_types( ...$args ) { return array( 'post' => 'post', 'page' => 'page', 'product' => 'product' ); }
 require __DIR__ . '/../plugins/fblc-share-print/fblc-share-print.php';
 function check( $value, $message ) { if ( ! $value ) { throw new RuntimeException( $message ); } }
+$expected = array( 'facebook', 'linkedin', 'x', 'whatsapp', 'reddit', 'bluesky', 'threads', 'pinterest', 'email', 'copy' );
+check( array_keys( FBLC_Share_Print::networks() ) === $expected, 'Requested sharing order.' );
+$state['options'] = array( 'networks' => array( 'tumblr' ), 'top' => 0 );
+check( FBLC_Share_Print::settings()['networks'] === $expected && FBLC_Share_Print::settings()['top'] === 0, 'Upgrade sharing list while preserving placement.' );
+$state['options'] = array( 'network_schema' => 2, 'networks' => array( 'email' ) );
+check( FBLC_Share_Print::settings()['networks'] === array( 'email' ), 'Respect subsequent custom choices.' );
+$state['options'] = array();
 $body = '<p>Article body.</p>';
 $html = FBLC_Share_Print::content( $body );
 check( substr_count( $html, 'data-fblc-tools ' ) === 2, 'Posts must get two toolbars.' );
 check( substr_count( $html, 'class="fblc-button fblc-print"' ) === 1, 'Only top placement prints.' );
 check( strpos( $html, 'Know someone who may benefit from this article?' ) !== false, 'Expected exact prompt.' );
+foreach ( array( 'wa.me/?text=', 'reddit.com/submit?', 'bsky.app/intent/compose?', 'threads.com/intent/post?', 'pinterest.com/pin/create/button/' ) as $endpoint ) {
+    check( strpos( $html, $endpoint ) !== false, 'Missing endpoint: ' . $endpoint );
+}
+check( strpos( $html, 'tumblr' ) === false, 'Remove Tumblr.' );
+$state['image'] = 'https://example.com/photo.jpg';
+check( strpos( FBLC_Share_Print::controls( 'top' ), 'media=https%3A%2F%2Fexample.com%2Fphoto.jpg' ) !== false, 'Pinterest featured image must be encoded.' );
+unset( $state['image'] );
 check( strpos( $html, 'plus.google.com' ) === false, 'No obsolete Google+ link.' );
 check( strpos( $html, '%3CBR%3E' ) === false && strpos( $html, '%26amp%3B' ) === false, 'Share titles must be plain text.' );
 check( strpos( $html, 'u=https%3A%2F%2Fexample.com%2Farticle%2F%3Fa%3D1%26b%3Dtwo' ) !== false, 'Permalink must be fully encoded.' );

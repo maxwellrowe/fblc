@@ -19,7 +19,7 @@
 .fblc-tools .fblc-share { position: relative; }
 .fblc-chevron { transition: transform .15s ease; }
 .fblc-share[open] .fblc-chevron { transform: rotate(180deg); }
-.fblc-tools .fblc-share-panel { position: absolute; z-index: 100; top: calc(100% + 8px); right: 0; width: 210px; max-width: calc(100vw - 40px); box-sizing: border-box; padding: 8px; background: white; border: 1px solid var(--fblc-border); border-radius: 4px; box-shadow: 0 8px 24px #263e4f26; }
+.fblc-tools .fblc-share-panel { position: absolute; z-index: 100; top: calc(100% + 8px); right: 0; width: 210px; max-height: min(480px, 65vh); overflow-y: auto; overscroll-behavior: contain; max-width: calc(100vw - 40px); box-sizing: border-box; padding: 8px; background: white; border: 1px solid var(--fblc-border); border-radius: 4px; box-shadow: 0 8px 24px #263e4f26; }
 .fblc-tools--inline .fblc-share-panel { right: auto; left: 0; }
 .fblc-tools .fblc-share-link { display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 2px; text-decoration: none; background: transparent; color: var(--fblc-ink); font: inherit; text-align: left; text-transform: none; cursor: pointer; margin: 0; }
 .fblc-tools .fblc-share-link:hover, .fblc-tools .fblc-share-link:focus-visible { background: #f1f4f5; color: var(--fblc-accent); }

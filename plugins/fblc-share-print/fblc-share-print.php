@@ -2,7 +2,7 @@
 /**
  * Plugin Name: FBLC Share & Print
  * Description: Article sharing and native browser printing for FBLC.
- * Version: 1.0.0
+ * Version: 1.1.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Text Domain: fblc-share-print
@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class FBLC_Share_Print {
     const OPTION = 'fblc_share_print';
-    const VERSION = '1.0.0';
+    const VERSION = '1.1.0';
 
     public static function init() {
         add_action( 'wp_enqueue_scripts', array( __CLASS__, 'assets' ) );
@@ -27,16 +27,22 @@ final class FBLC_Share_Print {
             'post_types' => array( 'post' ), 'top' => 1, 'bottom' => 1,
             'print' => 1, 'hide_legacy' => 1,
             'prompt' => 'Know someone who may benefit from this article?',
-            'networks' => array( 'facebook', 'x', 'linkedin', 'tumblr', 'email', 'copy' ),
+            'network_schema' => 2,
+            'networks' => array_keys( self::networks() ),
         );
     }
 
     public static function settings() {
-        return wp_parse_args( (array) get_option( self::OPTION, array() ), self::defaults() );
+        $saved = (array) get_option( self::OPTION, array() );
+        // Apply the revised sharing list to existing installs, preserving other settings.
+        if ( (int) ( $saved['network_schema'] ?? 0 ) < 2 ) {
+            $saved['networks'] = array_keys( self::networks() );
+        }
+        return wp_parse_args( $saved, self::defaults() );
     }
 
     public static function networks() {
-        return array( 'facebook' => 'Facebook', 'x' => 'X / Twitter', 'linkedin' => 'LinkedIn', 'tumblr' => 'Tumblr', 'email' => 'Email', 'copy' => 'Copy link' );
+        return array( 'facebook' => 'Facebook', 'linkedin' => 'LinkedIn', 'x' => 'X (Twitter)', 'whatsapp' => 'WhatsApp', 'reddit' => 'Reddit', 'bluesky' => 'Bluesky', 'threads' => 'Threads', 'pinterest' => 'Pinterest', 'email' => 'Email', 'copy' => 'Copy Link' );
     }
 
     public static function plain_title( $id ) {
@@ -101,14 +107,20 @@ final class FBLC_Share_Print {
         $title = self::plain_title( $id );
         $encoded_url = rawurlencode( $url );
         $encoded_title = rawurlencode( $title );
+        $share_text = rawurlencode( $title . ' ' . $url );
+        $image = get_the_post_thumbnail_url( $id, 'full' );
         $links = array(
             'facebook' => 'https://www.facebook.com/sharer/sharer.php?u=' . $encoded_url,
             'x' => 'https://twitter.com/intent/tweet?url=' . $encoded_url . '&text=' . $encoded_title,
             'linkedin' => 'https://www.linkedin.com/sharing/share-offsite/?url=' . $encoded_url,
-            'tumblr' => 'https://www.tumblr.com/share/link?url=' . $encoded_url . '&name=' . $encoded_title,
+            'whatsapp' => 'https://wa.me/?text=' . $share_text,
+            'reddit' => 'https://www.reddit.com/submit?url=' . $encoded_url . '&title=' . $encoded_title,
+            'bluesky' => 'https://bsky.app/intent/compose?text=' . $share_text,
+            'threads' => 'https://www.threads.com/intent/post?text=' . $encoded_title . '&url=' . $encoded_url,
+            'pinterest' => 'https://www.pinterest.com/pin/create/button/?url=' . $encoded_url . '&description=' . $encoded_title . ( $image ? '&media=' . rawurlencode( $image ) : '' ),
             'email' => 'mailto:?subject=' . $encoded_title . '&body=' . rawurlencode( $title . "\n\n" . $url ),
         );
-        $icons = array( 'facebook' => 'facebook', 'x' => 'twitter', 'linkedin' => 'linkedin', 'tumblr' => 'tumblr', 'email' => 'envelope', 'copy' => 'link' );
+        $icons = array( 'facebook' => 'facebook', 'x' => 'twitter', 'linkedin' => 'linkedin', 'whatsapp' => 'whatsapp', 'reddit' => 'reddit', 'bluesky' => 'cloud', 'threads' => 'at', 'pinterest' => 'pinterest', 'email' => 'envelope', 'copy' => 'link' );
         $has_share = ! empty( $settings['networks'] );
         $has_print = $settings['print'] && 'bottom' !== $placement;
         if ( ! $has_share && ! $has_print ) {
@@ -131,7 +143,7 @@ final class FBLC_Share_Print {
                             <?php foreach ( self::networks() as $network => $label ) : ?>
                                 <?php if ( ! in_array( $network, $settings['networks'], true ) ) { continue; } ?>
                                 <?php if ( 'copy' === $network ) : ?>
-                                    <button type="button" class="fblc-share-link fblc-copy" data-url="<?php echo esc_url( $url ); ?>" hidden><i class="icon-link" aria-hidden="true"></i> Copy link</button>
+                                    <button type="button" class="fblc-share-link fblc-copy" data-url="<?php echo esc_url( $url ); ?>" hidden><i class="icon-link" aria-hidden="true"></i> Copy Link</button>
                                 <?php else : ?>
                                     <a class="fblc-share-link" href="<?php echo esc_url( $links[ $network ] ); ?>"<?php echo 'email' !== $network ? ' target="_blank" rel="noopener noreferrer"' : ''; ?>><i class="icon-<?php echo esc_attr( $icons[ $network ] ); ?>" aria-hidden="true"></i> <?php echo esc_html( $label ); ?><?php if ( 'email' !== $network ) : ?><span class="fblc-sr-only"> (opens in a new tab)</span><?php endif; ?></a>
                                 <?php endif; ?>
