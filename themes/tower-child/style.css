@@ -1,0 +1,26 @@
+/*
+Theme Name: Tower Child
+Template: tower
+Version: 2.9.26
+Text Domain: tower-child
+*/
+
+/* Events */
+body.single.single-tribe_events .tribe-events-schedule {
+	display: none;
+}
+
+body.single.single-tribe_events .tribe-events-single-event-title {
+	text-align: center;
+	margin-bottom: 30px;
+}
+
+body.single.single-tribe_events .tribe-events-event-image img {
+	margin-left: auto;
+	margin-right: auto;
+	display: none;
+}
+
+.tribe-tickets__tickets-item-quantity-number-input {
+	height: auto !important;
+}

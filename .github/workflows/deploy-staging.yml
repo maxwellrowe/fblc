@@ -1,0 +1,39 @@
+name: Deploy WP Engine staging
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'themes/**'
+      - 'plugins/**'
+      - 'scripts/deploy-sftp.py'
+      - '.github/workflows/deploy-staging.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wpengine-staging
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install SFTP client library
+        run: sudo apt-get update && sudo apt-get install -y python3-paramiko
+      - name: Upload themes and plugins
+        env:
+          WPE_SFTP_HOST: ${{ secrets.WPE_SFTP_HOST }}
+          WPE_SFTP_USERNAME: ${{ secrets.WPE_SFTP_USERNAME }}
+          WPE_SFTP_PASSWORD: ${{ secrets.WPE_SFTP_PASSWORD }}
+          WPE_SFTP_KNOWN_HOSTS: ${{ secrets.WPE_SFTP_KNOWN_HOSTS }}
+          WPE_WP_CONTENT_PATH: ${{ secrets.WPE_WP_CONTENT_PATH }}
+        run: /usr/bin/python3 scripts/deploy-sftp.py
