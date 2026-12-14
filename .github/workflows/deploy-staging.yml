@@ -34,6 +34,5 @@ jobs:
           WPE_SFTP_HOST: ${{ secrets.WPE_SFTP_HOST }}
           WPE_SFTP_USERNAME: ${{ secrets.WPE_SFTP_USERNAME }}
           WPE_SFTP_PASSWORD: ${{ secrets.WPE_SFTP_PASSWORD }}
-          WPE_SFTP_KNOWN_HOSTS: ${{ secrets.WPE_SFTP_KNOWN_HOSTS }}
           WPE_WP_CONTENT_PATH: ${{ secrets.WPE_WP_CONTENT_PATH }}
         run: /usr/bin/python3 scripts/deploy-sftp.py

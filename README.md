@@ -14,22 +14,21 @@ environment secrets (repository Actions secrets also work):
 | `WPE_SFTP_HOST` | Staging SFTP hostname, e.g. `yourstage.sftp.wpengine.com` (no protocol prefix) |
 | `WPE_SFTP_USERNAME` | SFTP username created for the staging environment |
 | `WPE_SFTP_PASSWORD` | That user's SFTP password |
-| `WPE_SFTP_KNOWN_HOSTS` | Verified OpenSSH known_hosts entry for `[yourstage.sftp.wpengine.com]:2222` |
 | `WPE_WP_CONTENT_PATH` | Absolute SFTP-visible path to staging's `wp-content`, usually `/wp-content`; confirm in your SFTP client |
 
 Use credentials for **staging**. The workflow uses WP Engine's SFTP port `2222`.
 See [WP Engine SFTP documentation](https://wpengine.com/support/sftp/).
 
-To obtain candidate host key entries, run:
+To confirm the content path, connect to staging with an SFTP client, open
+`wp-content`, and copy the remote directory path shown by the client. For an
+SFTP user with the default root access, this is normally `/wp-content`.
+In the WP Engine portal, check **staging → Users and SFTP → SFTP users**
+for any configured directory restriction; the account must access both themes
+and plugins.
 
-```sh
-ssh-keyscan -p 2222 yourstage.sftp.wpengine.com > /tmp/fblc-known-hosts
-ssh-keygen -lf /tmp/fblc-known-hosts
-```
-
-Verify the fingerprints with WP Engine or an independently trusted connection,
-then paste the contents of `/tmp/fblc-known-hosts` into `WPE_SFTP_KNOWN_HOSTS`.
-The deployment rejects unknown or changed host keys.
+Host keys are accepted automatically; no known-hosts secret is required.
+The connection is encrypted, but the server's identity is not verified against
+an independently trusted key.
 
 After adding secrets, open **Actions → Deploy WP Engine staging → Run workflow**
 on `main`. Subsequent pushes to `main` that change themes, plugins, or deployment
